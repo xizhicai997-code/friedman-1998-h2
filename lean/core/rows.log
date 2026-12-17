@@ -1,0 +1,4 @@
+'Friedman.menuReach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.mergeReach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.stripTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.rectanglesOfPlans' depends on axioms: [propext, Classical.choice, Quot.sound]

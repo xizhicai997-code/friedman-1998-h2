@@ -1,0 +1,8 @@
+def Friedman.WidthCoverage : Prop :=
+∀ (lo hi : Nat), (lo, hi) ∈ bands → ∀ (x : Nat), 20 * lo / 23 ≤ x → x ≤ hi → ∃ sizes, WidthSum lo hi x sizes
+'Friedman.bandStats' does not depend on any axioms
+'Friedman.widthsToRectangles' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]

@@ -1,0 +1,37 @@
+def Friedman.WidthCoverage : Prop :=
+∀ (lo hi : ℕ), (lo, hi) ∈ bands → ∀ (x : ℕ), 20 * lo / 23 ≤ x → x ≤ hi → ∃ sizes, WidthSum lo hi x sizes
+Friedman.fromWidthCoverage (h : WidthCoverage) : Conjecture
+'Friedman.fromWidthCoverage' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+def Friedman.Small : Prop :=
+∀ (n : ℕ), 22 ≤ n → n < 8000000 → Square n
+def Friedman.Rectangles : Prop :=
+∀ (X Y : ℕ), 8000000 ≤ X → X ≤ Y → Y ≤ 2116000000 → 20 * Y ≤ 23 * X → Tiled X Y (Safe 0)
+def Friedman.Conjecture : Prop :=
+∀ (n : ℕ), 22 ≤ n → Square n
+Friedman.allSmall : Small
+Friedman.smallGrid (n : ℕ) (lo : 22 ≤ n) (hi : n < 8000000) :
+  ∃ L, Valid n n AnySide L ∧ ∀ (x y : ℕ), x < n → y < n → hits L x y = 1
+Friedman.throughEightMillion (n : ℕ) (lo : 22 ≤ n) (hi : n ≤ 8000000) : Square n
+'Friedman.throughEightMillion' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+Friedman.fromRectangles (R : Rectangles) : Conjecture
+Friedman.fullGridIfRectangles (R : Rectangles) (n : ℕ) (hn : 22 ≤ n) :
+  ∃ L, Valid n n AnySide L ∧ ∀ (x y : ℕ), x < n → y < n → hits L x y = 1
+'Friedman.allSmall' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.fromRectangles' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]
+'Friedman.fullGridIfRectangles' depends on axioms: [propext,
+ Classical.choice,
+ Lean.ofReduceBool,
+ Lean.trustCompiler,
+ Quot.sound]

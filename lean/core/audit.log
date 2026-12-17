@@ -1,0 +1,44 @@
+structure Friedman.Valid (w h : Nat) (P : Nat → Prop) (L : List Tile) : Prop
+number of parameters: 4
+fields:
+  Friedman.Valid.inside : ∀ (a : Tile), a ∈ L → Fits w h a
+  Friedman.Valid.sep : List.Pairwise Apart L
+  Friedman.Valid.mass : area L = w * h
+  Friedman.Valid.few : ∀ (k : Nat), freq k L ≤ 2
+  Friedman.Valid.sizes : ∀ (a : Tile), a ∈ L → P a.s
+constructor:
+  Friedman.Valid.mk {w h : Nat} {P : Nat → Prop} {L : List Tile} (inside : ∀ (a : Tile), a ∈ L → Fits w h a)
+    (sep : List.Pairwise Apart L) (mass : area L = w * h) (few : ∀ (k : Nat), freq k L ≤ 2)
+    (sizes : ∀ (a : Tile), a ∈ L → P a.s) : Valid w h P L
+def Friedman.Fits : Nat → Nat → Tile → Prop :=
+fun w h a => 0 < a.s ∧ a.x + a.s ≤ w ∧ a.y + a.s ≤ h ∧ (a.s < w ∨ a.s < h)
+def Friedman.Apart : Tile → Tile → Prop :=
+fun a b => a.x + a.s ≤ b.x ∨ b.x + b.s ≤ a.x ∨ a.y + a.s ≤ b.y ∨ b.y + b.s ≤ a.y
+def Friedman.Safe : Nat → Nat → Prop :=
+fun j k => (stock j).Coprime k ∧ ∀ (p : Nat), low j < p → Prime p → p.Coprime k
+def Friedman.Small : Prop :=
+∀ (n : Nat), 22 ≤ n → n < 8000000 → Square n
+def Friedman.Rectangles : Prop :=
+∀ (X Y : Nat), 8000000 ≤ X → X ≤ Y → Y ≤ 2116000000 → 20 * Y ≤ 23 * X → Tiled X Y (Safe 0)
+def Friedman.Conjecture : Prop :=
+∀ (n : Nat), 22 ≤ n → Square n
+Friedman.Valid.cover {w h : Nat} {P : Nat → Prop} {L : List Tile} (v : Valid w h P L) {x y : Nat} (hx : x < w)
+  (hy : y < h) : hits L x y = 1
+Friedman.square22 : Square 22
+Friedman.damaged22 : sqTest 22 ({ x := 1, y := 0, s := 12 } :: ex22.tail) = false
+Friedman.first478 (n : Nat) : 22 ≤ n → n < 500 → Square n
+Friedman.gapSquares (n : Nat) (hn : n ∈ gapList) : Square n
+Friedman.square2000000000 : Square 2000000000
+Friedman.allResidues {w r : Nat} (hw : w ∈ widths) (p : 0 < r) (lt : r < w) :
+  ∃ h, 0 < h ∧ h % w = r ∧ Tiled w h fun s => s < w ∧ Safe 0 s
+Friedman.reserveSquare {u v : Nat} (h : (u, v) ∈ keys) : Tiled (u * v) (u * v) fun s => (¬u ∣ s ∧ ¬v ∣ s) ∧ Safe 0 s
+'Friedman.Valid.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.square22' depends on axioms: [propext, Quot.sound]
+'Friedman.damaged22' does not depend on any axioms
+'Friedman.first478' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.gapSquares' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.square2000000000' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.allResidues' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.reserveSquare' depends on axioms: [propext, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
+'Friedman.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.allSupply' depends on axioms: [propext, Quot.sound]

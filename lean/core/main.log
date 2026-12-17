@@ -1,0 +1,10 @@
+def Friedman.Small : Prop :=
+∀ (n : ℕ), 22 ≤ n → n < 8000000 → Square n
+def Friedman.Rectangles : Prop :=
+∀ (X Y : ℕ), 8000000 ≤ X → X ≤ Y → Y ≤ 2116000000 → 20 * Y ≤ 23 * X → Tiled X Y (Safe 0)
+def Friedman.Conjecture : Prop :=
+∀ (n : ℕ), 22 ≤ n → Square n
+Friedman.fromFinite (S : Small) (R : Rectangles) : Conjecture
+'Friedman.primeInput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.layersVerified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedman.fromFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
