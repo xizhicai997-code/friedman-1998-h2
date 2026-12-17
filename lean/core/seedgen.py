@@ -1,11 +1,11 @@
 """Build untrusted candidate witnesses for the small square check from the original catalogue."""
 from pathlib import Path
-import lzma,shutil,subprocess
+import lzma,os,shutil,subprocess
 here=Path(__file__).resolve().parent
-src=here.parent/'Friedman1998'
+src=here.parents[1]/'proof'
 scratch=here.parent.parent/'work'/'lean'/'cases'
 scratch.mkdir(parents=True,exist_ok=True)
-cpp=(src/'small.cpp').read_text()
+cpp=(src/'small.cpp').read_text(encoding='utf-8')
 cpp=cpp[:cpp.index('    // Uniform integer enlargement')]
 cpp=cpp.replace('    int rows=0;',"""    ofstream out("choices.txt");
     vector<int> factor(M);
@@ -28,11 +28,12 @@ cpp+='''    for(int i=500;i<M;i++){
     cout<<"Read "<<rows<<" rectangle records."<<endl;
 }
 '''
-(scratch/'find.cpp').write_text(cpp)
+(scratch/'find.cpp').write_text(cpp,encoding='utf-8')
 with lzma.open(src/'rectangles.txt.xz') as rd,(scratch/'rectangles.txt').open('wb') as wr:shutil.copyfileobj(rd,wr)
-subprocess.run(['g++','-O3','-std=c++17','find.cpp','-o','find.exe'],check=True,cwd=scratch)
+exe='find.exe' if os.name=='nt' else 'find'
+subprocess.run(['g++','-O3','-std=c++17','find.cpp','-o',exe],check=True,cwd=scratch)
 import json
 gaps=json.load(lzma.open(src/'bands.json.xz'))[1]
-subprocess.run([str(scratch/'find.exe'),'rectangles.txt',*gaps.keys()],check=True,cwd=scratch)
+subprocess.run([str(scratch/exe),'rectangles.txt',*gaps.keys()],check=True,cwd=scratch)
 print((scratch/'choices.txt').stat().st_size)
 

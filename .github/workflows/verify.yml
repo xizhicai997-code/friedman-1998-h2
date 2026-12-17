@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify-cpp-python:
-    name: Verify Computer-Assisted Proof (Python + C++)
+    name: Verify Computer-Assisted Proof (Python + C++ + C1 Sample)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,3 +29,8 @@ jobs:
       - name: Run full verification (small range + all 36 width bands)
         working-directory: proof
         run: python3 verify.py
+
+      - name: Smoke-test C1 certificate generator and replay verifier (Band 0)
+        run: |
+          python3 certificates/run.py 0
+          python3 certificates/run.py --verify 0

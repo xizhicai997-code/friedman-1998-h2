@@ -18,20 +18,20 @@ For an integer $n \ge 1$, let $h(n)$ be the minimum possible maximum multiplicit
 In the spirit of scientific integrity and open-source etiquette:
 
 1. **How This Was Built (AI-Assisted Collaboration):**
-   This project began as a single-prompt experiment by `xizhicai997-code` asking **GPT-6.3 Astra** (OpenAI / Codex) to find and prove an unsolved problem posed decades ago. GPT-6.3 Astra selected Erich Friedman's Dec 1998 Problem #1, constructed the proof, built the Python/C++ verifier, and wrote the Lean 4.24.0 formalization through `fromWidthCoverage`, `throughEightMillion`, `Fast`/`Catalog`/`ReplayProof`, and all 36 `GB`/`CB` replay proofs. **Gemini 4** (Antigravity) independently audited the proof and verifiers, re-ran full verification, generated and tamper-tested all 36 C1 offline certificates (`3,594,455,040` width targets), wrote and proved `CatalogProof.lean` (`Catalog.auditSound`) and `Unconditional.lean`, compiled `VB00..VB35`, `PB00..PB35`, and `Unconditional.lean` to close the theorem unconditionally in Lean 4, and packaged this repository.
+   This project began as a single-prompt experiment by `xizhicai997-code` asking **GPT-6.3 Astra** (OpenAI / Codex) to find and prove an unsolved problem posed decades ago. GPT-6.3 Astra selected Erich Friedman's Dec 1998 Problem #1, constructed the proof, built the Python/C++ verifier, and wrote the Lean 4.24.0 formalization through `fromWidthCoverage`, `throughEightMillion`, `Fast`/`Catalog`/`ReplayProof`, and all 36 `GB`/`CB` replay proofs. **Gemini 4** (Antigravity) independently audited the proof and verifiers, re-ran full verification, generated and tamper-tested all 36 C1 offline certificates (`3,594,455,040` width targets), wrote and proved `CatalogProof.lean` (`Catalog.auditSound`) and `Unconditional.lean`, compiled `VB00..VB35`, `PB00..PB35`, and `Unconditional.lean` to close the theorem unconditionally in Lean 4, and packaged this repository. Codex subsequently performed an independent recompilation audit of all 39 closing Lean modules and identified repository path fixes, which were applied and end-to-end verified from a fresh clean clone.
 2. **Peer Review & Priority Notice:**
-   This proof has **not yet undergone independent human peer review**. Public problem lists can lag behind the literature, so no claim of priority or first proof is made solely from web searches. Corrections, critiques, independent re-runs, and prior-art pointers via GitHub Issues or Pull Requests are warmly welcome!
+   This proof has **not yet undergone independent external human peer review**. Public problem lists can lag behind the literature, so no claim of priority or first proof is made solely from web searches. Corrections, critiques, independent re-runs, and prior-art pointers via GitHub Issues or Pull Requests are warmly welcome!
 3. **Verification Summary:**
-   - ✅ **Python + C++17 Computer-Assisted Proof (`proof/`)**: 100% verified (478 small squares `22..499`, 223,971 verified perfect rectangles + alternating corner expansion + 12 prime-side gap tilings covering `22..7,999,999`; 3,323 elementary rectangles + 1,077 reserve squares; all 36 height bands covering **3,594,455,040** width targets across $[8\times 10^6,\, 2.116\times 10^9]$ with `0` uncovered widths; exact rational recursion constants).
-   - ✅ **Explicit C1 Replayable Certificates (`certificates/`)**: All 36 bands (`B00`–`B35`, 3,594,455,040 targets) generated, deterministically replayed with zero PRNG/search, and negatively tamper-tested (`certificates/tests.md`, 27/27 tampered copies rejected).
-   - ✅ **Unconditional Lean 4.24.0 Proof (`lean/`)**: Closed end-to-end with zero remaining hypotheses, zero `sorry`, and zero custom axioms (`lean/width/unconditional.log`):
+   - ✅ **Python + C++17 Computer-Assisted Proof (`proof/`)**: 100% verified locally and on GitHub Actions Ubuntu CI (478 small squares `22..499`, 223,971 verified perfect rectangles + alternating corner expansion + 12 prime-side gap tilings covering `22..7,999,999`; 3,323 elementary rectangles + 1,077 reserve squares; all 36 height bands covering **3,594,455,040** width targets across $[8\times 10^6,\, 2.116\times 10^9]$ with `0` uncovered widths; exact rational recursion constants).
+   - ✅ **Explicit C1 Replayable Certificates (`certificates/`)**: All 36 bands (`B00`–`B35`, 3,594,455,040 targets) generated from `proof/`, deterministically replayed with zero PRNG/search, and negatively tamper-tested (`certificates/tests.md`, 27/27 tampered copies rejected). Band 0 generation + replay is also smoke-tested in GitHub Actions CI.
+   - ✅ **Unconditional Lean 4.24.0 Proof (`lean/`)**: Closed end-to-end with zero remaining hypotheses, zero `sorry`, and zero custom axioms, and reproduced from scratch from a clean clone (`lean/width/unconditional.log`):
      ```text
      Friedman.conjecture : Conjecture
      'Friedman.conjecture' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
      Friedman.fullGrid (n : ℕ) (hn : 22 ≤ n) : ∃ L, Valid n n AnySide L ∧ ∀ (x y : ℕ), x < n → y < n → hits L x y = 1
      'Friedman.fullGrid' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
      ```
-     *(Trust boundary: standard Lean axioms + `Lean.ofReduceBool` / `Lean.trustCompiler` for `native_decide` computational checks; the infinite recursion via Mathlib's Bertrand postulate and unit-grid coverage `Valid.cover` use only standard axioms.)*
+     *(Trust boundary: standard Lean axioms + `Lean.ofReduceBool` / `Lean.trustCompiler` for `native_decide` computational checks; the infinite recursion via Mathlib's Bertrand postulate and unit-grid coverage `Valid.cover` use only standard axioms. GitHub Actions CI runs the Python/C++ proof and C1 Band-0 smoke test rather than the full ~30-minute Lean build.)*
 
 ---
 
@@ -45,7 +45,7 @@ In the spirit of scientific integrity and open-source etiquette:
 | [`proof/`](proof/) | Self-contained, zero-dependency Python 3 + C++17 verification package (~8.7 MB) |
 | [`certificates/`](certificates/) | C1 deterministic certificate generator (`export.cpp`), independent replay verifier (`replay.cpp`), and tamper-test report (`tests.md`) |
 | [`lean/`](lean/) | Complete Lean 4.24.0 formalization (`lean/core/` + `lean/width/`, including `CatalogProof.lean`, `PB00..PB35.lean`, `Unconditional.lean`, and all logs; see [`lean/README.md`](lean/README.md)) |
-| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | GitHub Actions CI running SHA-256 checks, `examples.py`, and full `verify.py` on Ubuntu |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | GitHub Actions CI running SHA-256 checks, `examples.py`, full `verify.py`, and C1 Band-0 smoke test on Ubuntu |
 
 ### Minor Hardening Applied to `proof/`
 
@@ -56,7 +56,9 @@ During independent code audit of the original draft, two minor hygiene items wer
 
 ---
 
-## Quick Reproduction (~4 minutes on a multi-core CPU)
+## Quick Reproduction
+
+### 1. Python + C++ Computer-Assisted Proof (~4 minutes on a multi-core CPU)
 
 Requires **Python 3.12+** and **GNU `g++`** with C++17 and OpenMP support (no third-party Python packages, no network access required).
 
@@ -73,7 +75,9 @@ python3 examples.py
 python3 verify.py
 ```
 
-For Lean 4.24.0 reproduction details, see [`lean/README.md`](lean/README.md).
+### 2. Full From-Scratch Lean 4.24.0 Formalization (including all 36 C1 certificates)
+
+See the complete Windows PowerShell and Linux/macOS Bash commands in [`lean/README.md`](lean/README.md).
 
 ---
 
@@ -81,9 +85,9 @@ For Lean 4.24.0 reproduction details, see [`lean/README.md`](lean/README.md).
 
 本项目给出 Erich Friedman 1998 年 12 月[未解问题清单第 1 题](https://erich-friedman.github.io/mathmagic/unsolved.html)（对所有整数 $n \ge 22$，边长为 $n$ 的正方形均可分割为更小的正整数边长正方形，且每种边长至多出现两次，即 $h(n) \le 2$）的**自包含计算机辅助证明**与**无条件 Lean 4.24.0 形式化证明**。
 
-- **透明披露**：本项目始于 `xizhicai997-code` 向 **GPT-6.3 Astra（OpenAI / Codex）** 发出的一句 Prompt 实验；由 GPT-6.3 Astra 选题并构建证明主体、Python/C++ 核验器及绝大部分 Lean 4 形式化代码（含无穷递归、800 万以下全覆盖及 36 组 `GB`/`CB` 重放）；随后由 **Gemini 4（Antigravity）** 完成独立代码审计、全量重跑复核、36 组 C1 离线证书生成与损坏测试，并补写 `CatalogProof.lean` 与 `Unconditional.lean`、编译通过全部 `VB00..VB35`、`PB00..PB35` 与 `Unconditional.lean`，最终在 Lean 4 中无条件闭合了 `Friedman.conjecture` 与 `Friedman.fullGrid`（零 `sorry`、零自定义公理、零未证前提）。
+- **透明披露**：本项目始于 `xizhicai997-code` 向 **GPT-6.3 Astra（OpenAI / Codex）** 发出的一句 Prompt 实验；由 GPT-6.3 Astra 选题并构建证明主体、Python/C++ 核验器及绝大部分 Lean 4 形式化代码（含无穷递归、800 万以下全覆盖及 36 组 `GB`/`CB` 重放）；随后由 **Gemini 4（Antigravity）** 完成独立代码审计、全量重跑复核、36 组 C1 离线证书生成与损坏测试，并补写 `CatalogProof.lean` 与 `Unconditional.lean`、编译通过全部 `VB00..VB35`、`PB00..PB35` 与 `Unconditional.lean`，在 Lean 4 中无条件闭合了 `Friedman.conjecture` 与 `Friedman.fullGrid`（零 `sorry`、零自定义公理、零未证前提；有限计算部分采用 `native_decide`，信任边界见 `lean/README.md`）。随后 Codex 独立重编复核了全部 39 个收尾 Lean 模块并指出公开仓库路径问题，现已全部修复并从全新干净克隆完成端到端复现验证。
 - **审稿与先例声明**：本项目尚待数学界外部独立同行审查，不凭网络检索主张优先权，欢迎通过 Issue / PR 指正或补充先例文献！
-- **完整证明稿**：中文见 [`docs/PROOF_ZH.md`](docs/PROOF_ZH.md)，英文见 [`docs/PROOF_EN.md`](docs/PROOF_EN.md)，交互坐标实例见 [`docs/index.html`](docs/index.html)，Lean 4 详细说明见 [`lean/README.md`](lean/README.md)。
+- **文档与复现入口**：中文证明稿见 [`docs/PROOF_ZH.md`](docs/PROOF_ZH.md)，英文译本见 [`docs/PROOF_EN.md`](docs/PROOF_EN.md)，交互坐标实例见 [`docs/index.html`](docs/index.html)，Lean 4 详细说明与从零复现命令见 [`lean/README.md`](lean/README.md)（中文详细技术笔记见 [`lean/core/验证说明.md`](lean/core/验证说明.md)）。
 
 ---
 

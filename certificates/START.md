@@ -1,4 +1,6 @@
-# 给 Antigravity 的离线任务
+# 给 Antigravity 的离线任务（历史交接协议记录）
+
+> **仓库路径说明：** 本文件保留为生成 36 组 C1 证书时的原始交接协议记录。在当前 GitHub 仓库布局中，输入数据已统一指向 `../proof/`（`common.py`、`run.py`、`export.cpp` 均已适配 `../proof/`，无需 `input/` 子目录）；下文末尾提到的 Lean 读取与最终无条件集成也已在 [`../lean/width/`](../lean/width/) 中完成（见 [`../lean/README.md`](../lean/README.md)）。
 
 请在本目录独立处理 Friedman 正方形分割的组合数据。只需运行和核验程序，避免把长日志、坐标、二进制数据贴进对话。不要修改原证明或调用其他模型。
 

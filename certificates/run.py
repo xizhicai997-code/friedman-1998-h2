@@ -14,7 +14,7 @@ local=ROOT/'local';local.mkdir(exist_ok=True)
 out=ROOT/('demo' if a.demo else 'return');out.mkdir(exist_ok=True)
 def tool(name):
     exe=local/(name+('.exe' if os.name=='nt' else ''))
-    if not exe.exists() or any(x.stat().st_mtime>exe.stat().st_mtime for x in (ROOT/(name+'.cpp'),ROOT/'input/widths.cpp')):
+    if not exe.exists() or any(x.stat().st_mtime>exe.stat().st_mtime for x in (ROOT/(name+'.cpp'),ROOT.parent/'proof/widths.cpp')):
         sp.run(['g++','-O3','-std=c++17',name+'.cpp','-o',exe],check=True)
     return exe
 check=tool('replay')

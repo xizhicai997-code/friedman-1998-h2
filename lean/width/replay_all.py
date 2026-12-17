@@ -1,10 +1,16 @@
 from pathlib import Path
 import os,time,sys,subprocess,concurrent.futures
 base=Path(__file__).resolve().parent
+core=base.parent/'core'
 os.chdir(base)
+lp=[str(base),str(core)]
+if os.environ.get('LEAN_PATH'):lp.append(os.environ['LEAN_PATH'])
+os.environ['LEAN_PATH']=os.pathsep.join(lp)
+plugin_ext='.dll' if os.name=='nt' else ('.dylib' if sys.platform=='darwin' else '.so')
+fast_plugin=base/f'Fast{plugin_ext}'
 def lean(mod,fast):
     args=['lean','-j1','-s65536']
-    if fast:args+=['--plugin=./Fast.dll']
+    if fast and fast_plugin.exists():args+=[f'--plugin=./Fast{plugin_ext}']
     subprocess.run(args+['-o',mod+'.olean',mod+'.lean'],check=True)
 def job(i):
     t=time.monotonic()
@@ -27,4 +33,3 @@ if __name__=='__main__':
         except BaseException:
             for f in fut:f.cancel()
             raise
-

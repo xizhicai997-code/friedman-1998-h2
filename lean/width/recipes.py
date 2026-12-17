@@ -3,7 +3,7 @@ import os,sys,math,itertools
 from pathlib import Path
 root=Path(__file__).resolve().parent
 os.chdir(root)
-sys.path.insert(0,str(root.parent/'FriedmanAG'))
+sys.path.insert(0,str(root.parents[1]/'certificates'))
 import common as c
 H=[c.H.get(i,0) for i in range(93)]
 ids={(u,v):i for i,(u,v,ts) in enumerate(c.spares)}
@@ -30,7 +30,7 @@ def recipes := "{text}"
 theorem certified : Catalog.audit Data.heights Data.reserves {lo} {hi} gs recipes = true := by native_decide
 end {name}
 """,encoding='utf8')
- base=int((root.parent/'FriedmanAG'/f'return/{name}/prefix.txt').read_text().splitlines()[0].split()[5])
+ base=int((root.parents[1]/'certificates'/f'return/{name}/prefix.txt').read_text().splitlines()[0].split()[5])
  Path(f'P{name}.lean').write_text(f"""import CatalogProof
 import V{name}
 import C{name}

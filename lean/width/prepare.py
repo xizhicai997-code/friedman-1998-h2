@@ -3,7 +3,7 @@ from pathlib import Path
 import os,sys,hashlib,json,struct,time,math,itertools,lzma
 root=Path(__file__).resolve().parent
 os.chdir(root)
-ag=root.parent/'FriedmanAG'
+ag=root.parents[1]/'certificates'
 sys.path.insert(0,str(ag))
 import common as c
 def enc(n,d):

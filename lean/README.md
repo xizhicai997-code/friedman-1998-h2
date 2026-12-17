@@ -19,9 +19,10 @@ Friedman.fullGrid (n : ℕ) (hn : 22 ≤ n) : ∃ L, Valid n n AnySide L ∧ ∀
 'Friedman.fullGrid' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
 ```
 
-- **Zero remaining hypotheses** (previously open `WidthCoverage` is completely closed by `allBands` in `lean/width/Unconditional.lean`).
+- **Zero remaining hypotheses** (the previously open `WidthCoverage` hypothesis in `lean/core/WidthGoal.lean` is completely discharged by `allBands` in [`width/Unconditional.lean`](width/Unconditional.lean)).
 - **Zero `sorry`, zero `admit`, zero custom `axiom`, zero `unsafe` / `@[implemented_by]` / `@[extern]`** across the entire codebase.
 - **Trust boundary**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) plus `Lean.ofReduceBool` and `Lean.trustCompiler` for `native_decide` computational checks (finite coordinates `22..7,999,999`, elementary/reserve tables, and the 36 width-band strip catalogs and C1 certificate replays). The infinite recursive reduction (`Main.lean` / `Reduction.lean`, using Mathlib's Bertrand postulate rather than postulating Ramanujan primes) and the unit-grid coverage theorem (`Grid.lean` / `Valid.cover`) use only standard axioms.
+- **Independent review status**: Pending independent external human peer review and formal prior-art survey.
 
 ## Architecture
 
@@ -43,12 +44,87 @@ Friedman.fullGrid (n : ℕ) (hn : 22 ≤ n) : ∃ L, Valid n n AnySide L ∧ ∀
 | `PB00.lean`–`PB35.lean` | Per-band theorems `B00.band` through `B35.band : Fast.BandOK lo hi`, combining `Catalog.auditSound` (from `VB00..VB35`) and `Fast.replaySound` (from `CB00..CB35`) |
 | `Unconditional.lean` | Assembles `B00.band`–`B35.band` into `allBands : WidthCoverage` and closes `Friedman.conjecture : Conjecture` and `Friedman.fullGrid` |
 
-## Why Bulk Generated Data Files Are Kept Out of Git History
+## Full From-Scratch Reproduction (Fresh Checkout)
 
-To keep `git clone` fast and lightweight (~10 MB total), the machine-generated bulk certificate literal files (~476 MB uncompressed across `Part00..Part79.lean` and `GB/CB/VB00..35.lean`) are not stored directly as raw text blobs in Git history. All human-written proof modules, all 36 per-band theorem files `PB00..PB35.lean`, all compilation logs (`unconditional.log`, `verify_bands.log`, `replay.log`, `result.log`, `audit.log`, `checkedSmall.log`, `parts.log`), and **all deterministic regeneration scripts** are included in this repository:
+To keep `git clone` fast and lightweight (~10 MB total), the machine-generated bulk certificate literal files (~476 MB uncompressed across `Part00..Part79.lean` and `GB/CB/VB00..35.lean`) are not stored as raw blobs in Git history. All human-written proof modules, all 36 per-band theorem files `PB00..PB35.lean`, all compilation logs, and **all deterministic regeneration scripts** are included in this repository.
 
-1. **From scratch (fully self-contained from `proof/`):**
-   - Generate the 36 C1 certificates in `certificates/` (`python run.py --all && python run.py --all --verify`, ~7 min, using `proof/bands.json.xz`, `proof/blocks.json.xz`, `proof/widths.cpp`).
-   - Generate `Part00..Part79.lean` in `lean/core/` using the included generators (`seedgen.py` / `make_cases.py` / `data.py`) and run `python recheck.py`.
-   - Generate `GB/CB/VB00..35.lean` in `lean/width/` via `prepare.py` + `recipes.py`, compile `Fast`/`Catalog` plugins, run `replay_all.py` and `build_all_vp.py` to produce `Unconditional.olean`.
-2. **Pre-generated bulk certificate archives:** Look for optional compressed archives in the repository's **GitHub Releases** (when attached).
+Use **Lean 4.24.0** (matching `lean/core/lean-toolchain`), matching **Mathlib v4.24.0**, **Python 3.12+**, and **GNU `g++`** (C++17). Always test from a fresh checkout to avoid reusing stale generated files. The computational declarations rely on Lean's native compiler (`native_decide`).
+
+### Windows PowerShell
+
+Run from the repository root with `lean`, `leanc`, `lake`, `python`, and `g++` on `PATH` (stop on any nonzero `$LASTEXITCODE`):
+
+```powershell
+python certificates/run.py --all
+python certificates/run.py --all --verify
+
+Set-Location lean/core
+lake update
+lake exe cache get Mathlib/NumberTheory/Bertrand.lean
+python seedgen.py
+python make_cases.py
+lake env python recheck.py
+
+$core = (Get-Location).Path
+$env:LEAN_PATH = (lake env python -c "import os;print(os.environ['LEAN_PATH'])")
+Set-Location ../width
+$env:LEAN_PATH = (Get-Location).Path + ";" + $core + ";" + $env:LEAN_PATH
+
+lean -o Fast.olean -c Fast.c Fast.lean
+leanc -O3 -shared -o Fast.dll Fast.c
+lean -o Catalog.olean -c Catalog.c Catalog.lean
+leanc -O3 -shared -o Catalog.dll Catalog.c Fast.dll
+
+python prepare.py (0..35)
+python recipes.py
+lean -o Meta.olean Meta.lean
+lean -o ReplayProof.olean ReplayProof.lean
+lean -o CatalogProof.olean CatalogProof.lean
+python replay_all.py
+python build_all_vp.py
+```
+
+### Linux / macOS (Bash)
+
+Run from the repository root with `lean`, `leanc`, `lake`, `python3`, and `g++` on `PATH`:
+
+```bash
+set -euo pipefail
+python3 certificates/run.py --all
+python3 certificates/run.py --all --verify
+
+cd lean/core
+lake update
+lake exe cache get Mathlib/NumberTheory/Bertrand.lean
+python3 seedgen.py
+python3 make_cases.py
+lake env python3 recheck.py
+
+CORE="$(pwd)"
+MATHLIB_LEAN_PATH="$(lake env python3 -c 'import os; print(os.environ["LEAN_PATH"])')"
+cd ../width
+export LEAN_PATH="$(pwd):${CORE}:${MATHLIB_LEAN_PATH}"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  EXT=dylib
+  RPATH_FLAG="-Wl,-rpath,@loader_path"
+else
+  EXT=so
+  RPATH_FLAG="-Wl,-rpath,\$ORIGIN"
+fi
+
+lean -o Fast.olean -c Fast.c Fast.lean
+leanc -O3 -shared -fPIC -o "Fast.${EXT}" Fast.c
+lean -o Catalog.olean -c Catalog.c Catalog.lean
+leanc -O3 -shared -fPIC -o "Catalog.${EXT}" Catalog.c "./Fast.${EXT}" "${RPATH_FLAG}"
+
+python3 prepare.py {0..35}
+python3 recipes.py
+lean -o Meta.olean Meta.lean
+lean -o ReplayProof.olean ReplayProof.lean
+lean -o CatalogProof.olean CatalogProof.lean
+python3 replay_all.py
+python3 build_all_vp.py
+```
+
+*(Set `LEAN_WORKERS` for `recheck.py` and `JOBS` for `replay_all.py` / `build_all_vp.py` to tune CPU parallelism.)*

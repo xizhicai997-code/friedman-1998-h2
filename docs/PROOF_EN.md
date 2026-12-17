@@ -2,7 +2,7 @@
 
 **Computer-Assisted Proof Draft · December 17, 2026 · Pending Independent External Review**
 
-*(English translation of [PROOF_ZH.md](PROOF_ZH.md), the Chinese proof writeup.)*
+*(English translation of [PROOF_ZH.md](PROOF_ZH.md). An unconditional **Lean 4.24.0** formalization of the full proposition—with zero remaining hypotheses, zero `sorry`, and zero custom axioms, using `native_decide` for finite computations—was subsequently completed on December 18, 2026 in [`../lean/`](../lean/README.md). Independent external peer review and prior-art confirmation remain pending.)*
 
 **Proposition.** For every integer $n \ge 22$, an $n \times n$ square can be tiled by integer-sided squares strictly smaller than $n$ such that every square side length appears at most twice.
 

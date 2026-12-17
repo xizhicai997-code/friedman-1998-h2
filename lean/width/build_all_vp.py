@@ -2,12 +2,13 @@
 
 Requires `lean` (4.24.0) on PATH and `LEAN_PATH` containing `lean/width`, `lean/core`,
 and mathlib v4.24.0 (e.g. run inside `lake env` from `lean/core` with `LEAN_PATH`
-prepended by `lean/width`). Also expects `Catalog.dll` (optional, speeds up VB00..35)
-and pre-generated `GB/CB/VB00..35.lean` (via `prepare.py` + `recipes.py` + `replay_all.py`).
+prepended by `lean/width`). Also expects `Catalog.{dll,so,dylib}` (optional, speeds up
+VB00..35) and pre-generated `GB/CB/VB00..35.lean` (via `prepare.py` + `recipes.py` + `replay_all.py`).
 """
 import concurrent.futures
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -19,6 +20,8 @@ lp = [str(FW), str(FL)]
 if os.environ.get("LEAN_PATH"):
     lp.append(os.environ["LEAN_PATH"])
 os.environ["LEAN_PATH"] = os.pathsep.join(lp)
+
+PLUGIN_EXT = ".dll" if os.name == "nt" else (".dylib" if sys.platform == "darwin" else ".so")
 
 
 def run_lean(mod: str, plugin: str | None = None):
@@ -39,7 +42,7 @@ def build_band(i: int):
     v_mod, p_mod = f"V{tag}", f"P{tag}"
     v_t = 0.0
     if not (FW / f"{v_mod}.olean").exists():
-        _, v_t, _ = run_lean(v_mod, "./Catalog.dll")
+        _, v_t, _ = run_lean(v_mod, f"./Catalog{PLUGIN_EXT}")
     _, p_t, _ = run_lean(p_mod, None)
     return f"{tag} OK V={v_t:.2f}s P={p_t:.2f}s"
 

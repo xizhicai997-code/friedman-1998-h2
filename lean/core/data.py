@@ -2,7 +2,7 @@
 from pathlib import Path
 import lzma,json
 here=Path(__file__).resolve().parent
-src=here.parent/'Friedman1998'
+src=here.parents[1]/'proof'
 A,B,C=json.load(lzma.open(src/'blocks.json.xz'))
 examples=json.loads((src/'examples.json').read_text())
 def enc(ts):return '"'+ ' '.join(str(x) for t in ts for x in t) +'"'

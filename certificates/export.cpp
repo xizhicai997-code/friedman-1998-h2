@@ -1,7 +1,7 @@
 // Offline witness generator. Non-authoritative, replay.cpp rechecks its files.
 // Reuse only the graph and triple builders from the preceding search.
 #define main unused_search_main
-#include "input/widths.cpp"
+#include "../proof/widths.cpp"
 #undef main
 static void check(bool q, const char *why){ if(!q) throw runtime_error(why); }
 int main(int argc,char**argv) try {

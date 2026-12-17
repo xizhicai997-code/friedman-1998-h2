@@ -2,8 +2,8 @@
 from pathlib import Path
 import json,lzma,math,itertools
 ROOT=Path(__file__).resolve().parent
-with lzma.open(ROOT/'input'/'bands.json.xz') as f: BANDS=json.load(f)[0]
-with lzma.open(ROOT/'input'/'blocks.json.xz') as f: _,rows,spares=json.load(f)
+with lzma.open(ROOT.parent/'proof'/'bands.json.xz') as f: BANDS=json.load(f)[0]
+with lzma.open(ROOT.parent/'proof'/'blocks.json.xz') as f: _,rows,spares=json.load(f)
 H={int(a):max(h for h,t in tab.values()) for a,tab in rows.items()}
 P={(u,v):sorted(set(t[2] for t in ts)) for u,v,ts in spares}
 def require(ok,why='invalid data'):

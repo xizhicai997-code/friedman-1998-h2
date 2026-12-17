@@ -1,7 +1,7 @@
 """Find compatible strip lists for concrete tests. The Lean verifier ignores search history."""
 import json,lzma,itertools,math,random,sys,pathlib
 here=pathlib.Path(__file__).resolve().parent
-src=here.parent/'Friedman1998'
+src=here.parents[1]/'proof'
 B,gaps,extras=json.load(lzma.open(src/'bands.json.xz'))
 Z,R,F=json.load(lzma.open(src/'blocks.json.xz'))
 M={int(a):max(h for h,t in rows.values()) for a,rows in R.items()}
