@@ -1,0 +1,4 @@
+Bound for sum of distortions 0.06614258871421469
+Checked 478 small squares, 3323 elementary rectangles and 1077 reserve squares
+Checked individual gap constructions 12
+PASS: 223971 verified perfect rectangles. All squares 22..7999999 covered.

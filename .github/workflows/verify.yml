@@ -1,0 +1,31 @@
+name: Verify Proof
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-cpp-python:
+    name: Verify Computer-Assisted Proof (Python + C++)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check toolchain
+        run: |
+          python3 --version
+          g++ --version
+
+      - name: Verify SHA-256 checksums
+        working-directory: proof
+        run: sha256sum -c SHA256.txt
+
+      - name: Verify explicit coordinate examples
+        working-directory: proof
+        run: python3 examples.py
+
+      - name: Run full verification (small range + all 36 width bands)
+        working-directory: proof
+        run: python3 verify.py

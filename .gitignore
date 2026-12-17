@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.exe
+.lake/
+*.olean
+*.ilean
+*.trace
+.DS_Store
+Thumbs.db
