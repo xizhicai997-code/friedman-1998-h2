@@ -118,9 +118,10 @@ else
 fi
 
 lean -o Fast.olean -c Fast.c Fast.lean
-leanc -O3 -shared -fPIC ${FAST_LINK} -o "Fast.${EXT}" Fast.c
+# Export initialize_Fast and initialize_Catalog for Lean's plugin loader.
+leanc -O3 -shared -fPIC -DLEAN_EXPORTING ${FAST_LINK} -o "Fast.${EXT}" Fast.c
 lean -o Catalog.olean -c Catalog.c Catalog.lean
-leanc -O3 -shared -fPIC -o "Catalog.${EXT}" Catalog.c ${CAT_LINK}
+leanc -O3 -shared -fPIC -DLEAN_EXPORTING -o "Catalog.${EXT}" Catalog.c ${CAT_LINK}
 
 python3 prepare.py {0..35}
 python3 recipes.py

@@ -79,9 +79,12 @@ jobs:
           cd lean/width
           export LEAN_PATH="$(pwd):${CORE}"
           lean -o Fast.olean -c Fast.c Fast.lean
-          leanc -O3 -shared -fPIC -Wl,-soname,Fast.so -o Fast.so Fast.c
+          leanc -O3 -shared -fPIC -DLEAN_EXPORTING -Wl,-soname,Fast.so -o Fast.so Fast.c
           lean -o Catalog.olean -c Catalog.c Catalog.lean
-          leanc -O3 -shared -fPIC -o Catalog.so Catalog.c -L. -l:Fast.so -Wl,-rpath,'$ORIGIN'
+          leanc -O3 -shared -fPIC -DLEAN_EXPORTING -o Catalog.so Catalog.c -L. -l:Fast.so -Wl,-rpath,'$ORIGIN'
+          # Check the entry points Lean looks up when loading each plugin.
+          nm -D --defined-only Fast.so | grep -E ' T initialize_Fast$'
+          nm -D --defined-only Catalog.so | grep -E ' T initialize_Catalog$'
           python3 prepare.py 0
           python3 recipes.py 0
           lean -o Meta.olean Meta.lean
