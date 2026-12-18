@@ -34,3 +34,61 @@ jobs:
         run: |
           python3 certificates/run.py 0
           python3 certificates/run.py --verify 0
+
+  verify-lean4-core:
+    name: Verify Lean 4.24.0 Core, Soundness Proofs & Band 0 End-to-End
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean 4.24.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.24.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean toolchain and scan for sorry/admit/custom axioms
+        run: |
+          lean --version
+          python3 - <<'EOF'
+          import re
+          from pathlib import Path
+          pat = re.compile(r'^\s*(sorry|admit|axiom\b|unsafe\b|@\[implemented_by|@\[extern)')
+          bad = []
+          for p in sorted(Path('lean').rglob('*.lean')):
+              for lineno, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
+                  if pat.search(line):
+                      bad.append(f'{p}:{lineno}: {line}')
+          assert not bad, 'Forbidden declarations found:\n' + '\n'.join(bad)
+          print('Static Lean soundness scan OK: 0 sorry/admit/custom axioms.')
+          EOF
+
+      - name: Compile all 20 core Lean 4 modules (Geometry, Grid, Reduction, Strips, Rows, Examples, Blocks, WidthGoal, Family, Audit)
+        working-directory: lean/core
+        run: python3 recheck.py --core
+
+      - name: Generate and verify Band 0 C1 certificate (1,843,480 widths)
+        run: |
+          python3 certificates/run.py 0
+          python3 certificates/run.py --verify 0
+
+      - name: Compile Lean 4 soundness proofs (Fast, Catalog, Meta, ReplayProof, CatalogProof) and verify Band 0 (GB00, CB00, VB00, PB00)
+        run: |
+          set -euo pipefail
+          CORE="$(pwd)/lean/core"
+          cd lean/width
+          export LEAN_PATH="$(pwd):${CORE}"
+          lean -o Fast.olean -c Fast.c Fast.lean
+          leanc -O3 -shared -fPIC -Wl,-soname,Fast.so -o Fast.so Fast.c
+          lean -o Catalog.olean -c Catalog.c Catalog.lean
+          leanc -O3 -shared -fPIC -o Catalog.so Catalog.c -L. -l:Fast.so -Wl,-rpath,'$ORIGIN'
+          python3 prepare.py 0
+          python3 recipes.py 0
+          lean -o Meta.olean Meta.lean
+          lean -o ReplayProof.olean ReplayProof.lean
+          lean -o CatalogProof.olean CatalogProof.lean
+          python3 replay_all.py 0
+          lean -j1 -s65536 --plugin=./Catalog.so -o VB00.olean VB00.lean
+          lean -j1 -s65536 -o PB00.olean PB00.lean
+          printf 'import PB00\n#check @B00.band\n#print axioms B00.band\n' | lean --stdin
+          echo "Lean 4 Band 0 theorem B00.band (1,843,480 widths) verified end-to-end on Linux CI."

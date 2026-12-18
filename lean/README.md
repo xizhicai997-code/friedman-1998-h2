@@ -60,7 +60,8 @@ python certificates/run.py --all --verify
 
 Set-Location lean/core
 lake update
-lake exe cache get Mathlib/NumberTheory/Bertrand.lean
+# Note: if mathlib's optional post-update ProofWidgets hook fails, proceed directly to the next line:
+lake exe cache get Mathlib.NumberTheory.Bertrand
 python seedgen.py
 python make_cases.py
 lake env python recheck.py
@@ -95,7 +96,8 @@ python3 certificates/run.py --all --verify
 
 cd lean/core
 lake update
-lake exe cache get Mathlib/NumberTheory/Bertrand.lean
+# Note: if mathlib's optional post-update ProofWidgets hook fails, proceed directly to the next line:
+lake exe cache get Mathlib.NumberTheory.Bertrand
 python3 seedgen.py
 python3 make_cases.py
 lake env python3 recheck.py
@@ -107,16 +109,18 @@ export LEAN_PATH="$(pwd):${CORE}:${MATHLIB_LEAN_PATH}"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   EXT=dylib
-  RPATH_FLAG="-Wl,-rpath,@loader_path"
+  FAST_LINK="-Wl,-install_name,@rpath/Fast.dylib"
+  CAT_LINK="./Fast.dylib -Wl,-rpath,@loader_path"
 else
   EXT=so
-  RPATH_FLAG="-Wl,-rpath,\$ORIGIN"
+  FAST_LINK="-Wl,-soname,Fast.so"
+  CAT_LINK="-L. -l:Fast.so -Wl,-rpath,\$ORIGIN"
 fi
 
 lean -o Fast.olean -c Fast.c Fast.lean
-leanc -O3 -shared -fPIC -o "Fast.${EXT}" Fast.c
+leanc -O3 -shared -fPIC ${FAST_LINK} -o "Fast.${EXT}" Fast.c
 lean -o Catalog.olean -c Catalog.c Catalog.lean
-leanc -O3 -shared -fPIC -o "Catalog.${EXT}" Catalog.c "./Fast.${EXT}" "${RPATH_FLAG}"
+leanc -O3 -shared -fPIC -o "Catalog.${EXT}" Catalog.c ${CAT_LINK}
 
 python3 prepare.py {0..35}
 python3 recipes.py

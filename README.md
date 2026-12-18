@@ -31,7 +31,7 @@ In the spirit of scientific integrity and open-source etiquette:
      Friedman.fullGrid (n : ℕ) (hn : 22 ≤ n) : ∃ L, Valid n n AnySide L ∧ ∀ (x y : ℕ), x < n → y < n → hits L x y = 1
      'Friedman.fullGrid' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Lean.trustCompiler, Quot.sound]
      ```
-     *(Trust boundary: standard Lean axioms + `Lean.ofReduceBool` / `Lean.trustCompiler` for `native_decide` computational checks; the infinite recursion via Mathlib's Bertrand postulate and unit-grid coverage `Valid.cover` use only standard axioms. GitHub Actions CI runs the Python/C++ proof and C1 Band-0 smoke test rather than the full ~30-minute Lean build.)*
+     *(Trust boundary: standard Lean axioms + `Lean.ofReduceBool` / `Lean.trustCompiler` for `native_decide` computational checks; the infinite recursion via Mathlib's Bertrand postulate and unit-grid coverage `Valid.cover` use only standard axioms. GitHub Actions CI runs **two** workflows on Ubuntu: `verify-cpp-python` for the full Python/C++ proof + Band-0 C1 check, and `verify-lean4-core` which installs Lean 4.24.0 via `elan`, scans for `sorry`/custom axioms, compiles all 20 core Lean modules, proves `Fast.replaySound` and `Catalog.auditSound`, and verifies Band 0 `B00.band` across 1,843,480 widths end-to-end; the full 36-band + Mathlib Bertrand build takes ~30–40 min locally from a clean clone.)*
 
 ---
 
@@ -45,7 +45,7 @@ In the spirit of scientific integrity and open-source etiquette:
 | [`proof/`](proof/) | Self-contained, zero-dependency Python 3 + C++17 verification package (~8.7 MB) |
 | [`certificates/`](certificates/) | C1 deterministic certificate generator (`export.cpp`), independent replay verifier (`replay.cpp`), and tamper-test report (`tests.md`) |
 | [`lean/`](lean/) | Complete Lean 4.24.0 formalization (`lean/core/` + `lean/width/`, including `CatalogProof.lean`, `PB00..PB35.lean`, `Unconditional.lean`, and all logs; see [`lean/README.md`](lean/README.md)) |
-| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | GitHub Actions CI running SHA-256 checks, `examples.py`, full `verify.py`, and C1 Band-0 smoke test on Ubuntu |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | GitHub Actions CI running **both** the full Python/C++ proof (`verify-cpp-python`) **and** Lean 4.24.0 core + soundness proofs + Band-0 end-to-end verification (`verify-lean4-core`) on Ubuntu |
 
 ### Minor Hardening Applied to `proof/`
 
@@ -75,9 +75,17 @@ python3 examples.py
 python3 verify.py
 ```
 
-### 2. Full From-Scratch Lean 4.24.0 Formalization (including all 36 C1 certificates)
+### 2. Lean 4.24.0 Formal Verification (`lean/`)
 
-See the complete Windows PowerShell and Linux/macOS Bash commands in [`lean/README.md`](lean/README.md).
+All human-written Lean 4.24.0 proof modules live in [`lean/core/`](lean/core/) and [`lean/width/`](lean/width/) (`Geometry`, `Grid`, `Reduction`, `Main`, `Strips`, `Rows`, `WidthGoal`, `Result`, `Fast`, `ReplayProof`, `Catalog`, `CatalogProof`, `PB00`–`PB35`, `Unconditional`). To keep `git clone` lightweight (~10 MB), the ~476 MB of deterministic bulk certificate literals (`Part00..79.lean` and `GB/CB/VB00..35.lean`) are regenerated on demand from `proof/` and `certificates/` during verification.
+
+- **Fast Lean 4 check (exact same Lean pipeline as GitHub Actions `verify-lean4-core`, ~3–5 min, no Mathlib download required):** compiles all 20 core modules (`lean/core/recheck.py --core`), generates Band 0's C1 certificate, compiles `Fast`/`Catalog`/`Meta`/`ReplayProof`/`CatalogProof`, and proves `B00.band : Fast.BandOK 8000000 8800000` (1,843,480 widths) in Lean 4.24.0.
+- **Full unconditional Lean 4 build from scratch (~30–40 min, all 36 bands + 80 small-range batches + Mathlib `Bertrand`):**
+  1. Generate & verify all 36 C1 certificates: `python3 certificates/run.py --all && python3 certificates/run.py --all --verify`
+  2. Fetch Mathlib `Bertrand`, generate `Part00..79.lean`, and compile `lean/core/`: `lake update && lake exe cache get Mathlib.NumberTheory.Bertrand && python3 seedgen.py && python3 make_cases.py && lake env python3 recheck.py`
+  3. Build native plugins `Fast` / `Catalog`, generate `GB/CB/VB00..35.lean`, and compile all 36 bands + `Unconditional.lean`: `prepare.py` → `recipes.py` → `Meta`/`ReplayProof`/`CatalogProof` → `replay_all.py` → `build_all_vp.py`
+
+See the exact copy-paste Windows PowerShell and Linux/macOS Bash commands in [`lean/README.md`](lean/README.md), and the verified full-run logs in [`lean/width/unconditional.log`](lean/width/unconditional.log) and [`lean/core/result.log`](lean/core/result.log).
 
 ---
 
